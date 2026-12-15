@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("RaxLab.Tech")]
 [assembly: AssemblyProduct("VendAxAppDR")]
-[assembly: AssemblyCopyright("Copyright © 2026 raxcode1 (RaxLab.Tech)")]
+[assembly: AssemblyCopyright("Copyright © 2026 raxonlab (RaxLab.Tech)")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

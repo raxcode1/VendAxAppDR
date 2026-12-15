@@ -46,7 +46,7 @@ Más en [Docs/capturas](Docs/capturas). Todos los datos que aparecen son fictici
 1. Descargue el código:
 
    ```powershell
-   git clone https://github.com/raxcode1/VendAxAppDR.git
+   git clone https://github.com/raxonlab/VendAxAppDR.git
    cd VendAxAppDR
    ```
 
@@ -96,10 +96,10 @@ Lo que debe saber antes de evaluarla:
 
 **Software propietario con licencia comercial.** El código está a la vista para evaluarlo y como portafolio; **no es código abierto**. Usarlo en un negocio, redistribuirlo o venderlo requiere una licencia de pago. Lea [LICENSE.md](LICENSE.md) y los [avisos de terceros](THIRD-PARTY-NOTICES.md).
 
-¿Interés en una licencia? Escriba a través del perfil de GitHub [@raxcode1](https://github.com/raxcode1).
+¿Interés en una licencia? Escriba a través del perfil de GitHub [@raxonlab](https://github.com/raxonlab).
 
 ## Autoría
 
-Desarrollado por [@raxcode1](https://github.com/raxcode1) para **RaxLab.Tech**. Nació como proyecto académico de programación. El código conserva el nombre interno `PS07C3`.
+Desarrollado por [@raxonlab](https://github.com/raxonlab) para **RaxLab.Tech**. Nació como proyecto académico de programación. El código conserva el nombre interno `PS07C3`.
 
 [Cambios](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Arquitectura](Docs/ARQUITECTURA.md)

@@ -4,7 +4,7 @@ VendAxAppDR está en desarrollo y todavía no debe usarse con datos reales.
 
 ## Informar de un problema
 
-No publique los detalles en un *issue*. Use **Security → Report a vulnerability** en este repositorio. Si no aparece, escriba por el perfil de [@raxcode1](https://github.com/raxcode1) para acordar un medio privado.
+No publique los detalles en un *issue*. Use **Security → Report a vulnerability** en este repositorio. Si no aparece, escriba por el perfil de [@raxonlab](https://github.com/raxonlab) para acordar un medio privado.
 
 Indique la versión o el *commit*, los pasos para reproducirlo y el efecto.
 
