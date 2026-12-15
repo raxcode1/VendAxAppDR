@@ -46,7 +46,7 @@ Más en [Docs/capturas](Docs/capturas). Todos los datos que aparecen son fictici
 1. Descargue el código:
 
    ```powershell
-   git clone https://github.com/raxcode1/PS07C3_2.git VendAxAppDR
+   git clone https://github.com/raxcode1/VendAxAppDR.git
    cd VendAxAppDR
    ```
 
