@@ -1,13 +1,13 @@
 # Licencia comercial de VendAxAppDR
 
-**Copyright © 2026 raxonlab (RaxLab.Tech). Todos los derechos reservados.**
+**Copyright © 2026 raxinlab (RaxLab.Tech). Todos los derechos reservados.**
 
 VendAxAppDR es software propietario. Que el código esté a la vista en GitHub no lo convierte en código abierto ni en software libre.
 
 ## 1. Definiciones
 
 - **Software:** el código fuente, los programas compilados, los scripts de base de datos, las imágenes y la documentación de este repositorio.
-- **Titular:** raxonlab (RaxLab.Tech).
+- **Titular:** raxinlab (RaxLab.Tech).
 - **Usted:** la persona o empresa que accede al Software o lo usa.
 - **Uso en producción:** cualquier uso en la operación de un negocio u organización, aunque sea interno, gratuito o temporal, o con datos reales de ventas, clientes o inventario.
 
@@ -67,4 +67,4 @@ Esta licencia se rige por las leyes de la República Dominicana, incluida la Ley
 
 ## 11. Contacto
 
-Para solicitar una licencia comercial, escriba a través del perfil de GitHub [@raxonlab](https://github.com/raxonlab).
+Para solicitar una licencia comercial, escriba a través del perfil de GitHub [@raxinlab](https://github.com/raxinlab).
