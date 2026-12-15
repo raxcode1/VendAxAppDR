@@ -36,6 +36,18 @@ namespace PS07C3
             };
             clientesToolStripMenuItem.Click += clientesToolStripMenuItem_Click;
             puntoDeVentaToolStripMenuItem.DropDownItems.Insert(1, clientesToolStripMenuItem);
+
+            // El cierre se registra en el mismo formulario que la apertura
+            cierreDeCajaToolStripMenuItem.Click += aperturaDeCajaTopStripMenuItem_Click;
+
+            // Opciones todavia sin modulo: se muestran desactivadas
+            foreach (var pendiente in new[]
+            {
+                usuarioToolStripMenuItem, infociaToolStripMenuItem, tipoDocumentoToolStripMenuItem,
+                sucursalesAlmToolStripMenuItem, reporteDeVentaToolStripMenuItem, movimientosToolStripMenuItem,
+                alimentosYBebidasToolStripMenuItem, consultaPorSucursalToolStripMenuItem
+            })
+                pendiente.Enabled = false;
         }
 
         private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
@@ -58,7 +70,7 @@ namespace PS07C3
 
         private void frmMenu_Load(object sender, EventArgs e)
         {
-            this.Text = "Menú principal"; // cambiamos el texto del formulario
+            this.Text = "VendAxAppDR - Menú principal"; // cambiamos el texto del formulario
             this.KeyPreview = true; // activa las teclas de funcion
 
             AplicarEstilo();
@@ -95,6 +107,8 @@ namespace PS07C3
         /// <summary>Mantiene la tarjeta de bienvenida centrada al redimensionar.</summary>
         private void CentrarBienvenida()
         {
+            // En pantallas bajas la tarjeta se recorta para no quedar debajo de la barra de estado
+            pnlBienvenida.Height = Math.Min(pnlBienvenida.Height, Math.Max(1, pnlCuerpo.ClientSize.Height - 24));
             pnlBienvenida.Location = new Point(
                 Math.Max(0, (pnlCuerpo.ClientSize.Width - pnlBienvenida.Width) / 2),
                 Math.Max(0, (pnlCuerpo.ClientSize.Height - pnlBienvenida.Height) / 2));

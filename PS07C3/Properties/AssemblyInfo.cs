@@ -5,12 +5,12 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("PS07C3")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("VendAxAppDR")]
+[assembly: AssemblyDescription("Punto de venta e inventario para comercios")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("PS07C3")]
-[assembly: AssemblyCopyright("Copyright ©  2026")]
+[assembly: AssemblyCompany("RaxLab.Tech")]
+[assembly: AssemblyProduct("VendAxAppDR")]
+[assembly: AssemblyCopyright("Copyright © 2026 raxcode1 (RaxLab.Tech)")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

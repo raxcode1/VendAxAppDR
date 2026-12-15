@@ -1,5 +1,4 @@
-﻿using iTextSharp.text.pdf;
-using PS07C3;
+﻿using PS07C3;
 using PS07C3.Controller;
 using System;
 using System.Collections.Generic;
@@ -207,15 +206,8 @@ namespace PS07C3
             picBarcode.Image = Code128(sTexto, PrintTextInCode: true, Height: nHeight);
         }
 
-        public enum Code128SubTypes
-        {
-            CODE128 = iTextSharp.text.pdf.Barcode.CODE128,
-            CODE128_RAW = iTextSharp.text.pdf.Barcode.CODE128_RAW,
-            CODE128_UCC = iTextSharp.text.pdf.Barcode.CODE128_UCC,
-        }
-
-        public static Bitmap Code128(string _code, Code128SubTypes codeType = Code128SubTypes.CODE128, bool PrintTextInCode = false,
-                                     float Height = 0, bool GenerateChecksum = true, bool ChecksumText = true)
+        public static Bitmap Code128(string _code, bool PrintTextInCode = false,
+                                     float Height = 0)
         {
             if (_code.Trim() == "")
             {
@@ -223,18 +215,9 @@ namespace PS07C3
             }
             else
             {
-                Barcode128 barcode = new Barcode128();
-
-                barcode.CodeType = (int)codeType;
-                barcode.StartStopText = true;
-                barcode.GenerateChecksum = GenerateChecksum;
-                barcode.ChecksumText = ChecksumText;
-                if (Height != 0) barcode.BarHeight = Height;
-                barcode.Code = _code;
                 try
                 {
-                    System.Drawing.Bitmap bm = new System.Drawing.Bitmap(barcode.CreateDrawingImage
-                        (System.Drawing.Color.Black, System.Drawing.Color.White));
+                    Bitmap bm = CodigoBarras.Generar(_code, Height > 0 ? (int)Height : 24);
                     if (PrintTextInCode == false)
                     {
                         return bm;

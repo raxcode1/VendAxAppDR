@@ -1,4 +1,3 @@
-using iTextSharp.text.pdf;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -50,6 +49,9 @@ namespace PS07C3
             txtAltura.Leave += (s, ev) => ActualizarCodigoBarra();
 
             ActualizarCodigoBarra();     // Muestra el codigo de barra
+
+            this.Text = "VendAxAppDR - Maestro de Artículos";
+            Estilo.AjustarAPantalla(this);
         }
 
         private void frmProductos_KeyDown(object sender, KeyEventArgs e)
@@ -406,7 +408,8 @@ namespace PS07C3
         {
             if (txtSucursal.Text.Trim() != string.Empty)
             {
-                lblSucursal.Text = Buscar.Sucursales(txtSucursal.Text, out bool found);
+                txtSucursal.Text = txtSucursal.Text.Trim().PadLeft(2, '0');   // 1 -> 01
+                lblSucursal.Text = Buscar.Sucursales(txtSucursal.Text, out bool found) ?? "SUCURSAL NO EXISTE";
             }
         }
 
@@ -441,18 +444,25 @@ namespace PS07C3
             {
                 if (txtCantidad.Text.Trim() != string.Empty)
                 {
-                    AgregarLinea();
+                    if (!AgregarLinea()) return;
                     ContarInventarioSucursales();
 
-                    LimpiarDetalles();
+                    LimpiarLineaInventario();
                     txtSucursal.Focus();
                 }
             }
         }
 
+        private void LimpiarLineaInventario()
+        {
+            txtSucursal.Clear();
+            lblSucursal.Text = "";
+            txtCantidad.Clear();
+        }
+
         private void btnLimpiarDetalle_Click(object sender, EventArgs e)
         {
-            LimpiarDetalles();
+            LimpiarLineaInventario();
             txtSucursal.Focus();
         }
 
@@ -460,14 +470,14 @@ namespace PS07C3
         {
             BorrarLineaInventario();
 
-            LimpiarDetalles();
+            LimpiarLineaInventario();
             ContarInventarioSucursales();
             txtSucursal.Focus();
         }
 
         private void btnEditarLinea_Click(object sender, EventArgs e)
         {
-            LimpiarDetalles();
+            if (dgv.CurrentRow == null) return;
 
             txtSucursal.Text = dgv.CurrentRow.Cells[0].Value.ToString();
             lblSucursal.Text = dgv.CurrentRow.Cells[1].Value.ToString();
@@ -486,18 +496,14 @@ namespace PS07C3
 
         private void BorrarLineaInventario()
         {
-            int cuenta = Convert.ToInt32(dgv.RowCount);
-
-            if (cuenta == 1)
-                dgv.Rows.RemoveAt(dgv.RowCount - 1);
-            else
+            if (dgv.CurrentRow != null)
                 dgv.Rows.Remove(dgv.CurrentRow);
         }
 
-        private void AgregarLinea()
+        private bool AgregarLinea()
         {
             if (!VerificaQueExistaSucursal())
-                return;
+                return false;
 
             dgv.Rows.Add();
             int nrow = dgv.Rows.Count - 1;
@@ -505,6 +511,7 @@ namespace PS07C3
             dgv[0, nrow].Value = txtSucursal.Text.Trim();
             dgv[1, nrow].Value = lblSucursal.Text.Trim();
             dgv[2, nrow].Value = txtCantidad.Text.Trim();
+            return true;
         }
 
         private void ContarInventarioSucursales()
@@ -534,9 +541,18 @@ namespace PS07C3
 
                 if (!found)
                 {
-
-                    LimpiarDetalles();
+                    MessageBox.Show("La sucursal no existe. Presiona F4 para buscarla.", "POSS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtSucursal.Focus();
                     return false;
+                }
+
+                foreach (DataGridViewRow fila in dgv.Rows)
+                {
+                    if (fila.Cells[0].Value?.ToString() == txtSucursal.Text.Trim())
+                    {
+                        MessageBox.Show("Esa sucursal ya está en la lista. Edita la línea existente.", "POSS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
                 }
             }
 
@@ -954,6 +970,12 @@ namespace PS07C3
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        // Un precio o una existencia en blanco vale 0
+        private static double Numero(string texto)
+        {
+            return string.IsNullOrWhiteSpace(texto) ? 0 : Convert.ToDouble(texto);
+        }
+
         private ArticuloModel ObtenerArticuloDesdeFormulario()
         {
             if (picProducto.Image == null)
@@ -969,47 +991,51 @@ namespace PS07C3
                 Categoria = txtCategoria.Text.Trim(),
                 SubCategoria = txtSubcategoria.Text.Trim(),
                 SubCategoriaEsp = txtEspecifica.Text.Trim(),
-                Costo = Convert.ToDouble(txtCosto.Text),
-                PrecioA = Convert.ToDouble(txtPrecioA.Text),
-                PrecioB = Convert.ToDouble(txtPrecioB.Text),
-                PrecioC = Convert.ToDouble(txtPrecioC.Text),
-                PrecioD = Convert.ToDouble(txtPrecioD.Text),
-                PrecioE = Convert.ToDouble(txtPrecioE.Text),
+                Costo = Numero(txtCosto.Text),
+                PrecioA = Numero(txtPrecioA.Text),
+                PrecioB = Numero(txtPrecioB.Text),
+                PrecioC = Numero(txtPrecioC.Text),
+                PrecioD = Numero(txtPrecioD.Text),
+                PrecioE = Numero(txtPrecioE.Text),
                 BarCode = txtBarCode.Text,
-                Reorden = Convert.ToDouble(txtReorden.Text),
+                Reorden = Numero(txtReorden.Text),
                 Foto = byteArray,
-                Stock = Convert.ToDouble(lblExistencia.Text),
-                Impuesto = Convert.ToDouble(txtPorciento.Text),
-                PrecioPorUnidad = Convert.ToDouble(txtPrecioE.Text)
+                Stock = Numero(lblExistencia.Text),
+                Impuesto = Busco.NormalizarTasa(Convert.ToDouble(txtPorciento.Text)),
+                PrecioPorUnidad = Numero(txtPrecioE.Text)
             };
         }
 
 
-        private void RegistraArticuloInventario()
+        private bool RegistraArticuloInventario()
         {
             try
             {
                 ArticuloModel nuevoArticulo = ObtenerArticuloDesdeFormulario();
                 _controller.RegistrarArticulo(nuevoArticulo);
                 MessageBox.Show("Artículo insertado correctamente.");
+                return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                MessageBox.Show($"No se guardó el artículo: {ex.Message}");
+                return false;
             }
         }
 
-        private void ActualizaArticuloInventario()
+        private bool ActualizaArticuloInventario()
         {
             try
             {
                 ArticuloModel articuloEditado = ObtenerArticuloDesdeFormulario();
                 _controller.ModificarArticulo(articuloEditado);
                 MessageBox.Show("Artículo actualizado correctamente.");
+                return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                MessageBox.Show($"No se guardó el artículo: {ex.Message}");
+                return false;
             }
         }
 
@@ -1114,15 +1140,8 @@ namespace PS07C3
             picBarcode.Image = imagen;
         }
 
-        public enum Code128SubTypes
-        {
-            CODE128 = iTextSharp.text.pdf.Barcode.CODE128,
-            CODE128_RAW = iTextSharp.text.pdf.Barcode.CODE128_RAW,
-            CODE128_UCC = iTextSharp.text.pdf.Barcode.CODE128_UCC,
-        }
-
-        public static Bitmap Code128(string _code, Code128SubTypes codeType = Code128SubTypes.CODE128, bool PrintTextInCode = false,
-                                     float Height = 0, bool GenerateChecksum = true, bool ChecksumText = true,
+        public static Bitmap Code128(string _code, bool PrintTextInCode = false,
+                                     float Height = 0,
                                      int ModuleWidth = 1)
         {
             if (_code.Trim() == "")
@@ -1131,20 +1150,11 @@ namespace PS07C3
             }
             else
             {
-                Barcode128 barcode = new Barcode128();
-
-                barcode.CodeType = (int)codeType;
-                barcode.StartStopText = true;
-                barcode.GenerateChecksum = GenerateChecksum;
-                barcode.ChecksumText = ChecksumText;
-                if (Height != 0) barcode.BarHeight = Height;
-                barcode.Code = _code;
                 try
                 {
-                    System.Drawing.Bitmap bm = new System.Drawing.Bitmap(barcode.CreateDrawingImage
-                        (System.Drawing.Color.Black, System.Drawing.Color.White));
+                    Bitmap bm = CodigoBarras.Generar(_code, Height > 0 ? (int)Height : 24);
 
-                    // iTextSharp dibuja cada barra de 1 pixel. Se ensancha sin suavizado
+                    // El generador dibuja cada barra fina de 1 pixel. Se ensancha sin suavizado
                     // (NearestNeighbor) para que las barras sigan nitidas y se puedan leer.
                     // Ademas se deja a cada lado la "zona de silencio" (10 barras finas en
                     // blanco) que Code 128 exige para que el lector detecte inicio y fin.
@@ -1412,14 +1422,15 @@ namespace PS07C3
 
             if (!ExisteData)
             {
-                RegistraArticuloInventario();
+                // si falla, no se toca el inventario ni se borra lo escrito
+                if (!RegistraArticuloInventario()) return;
                 RegistraInventarioSucursales(txtArticulo.Text);
                 RegistraOfertas(txtArticulo.Text);
                 Buscar.ActualizaSecuenciaInventario("4", txtArticulo.Text);
             }
             else
             {
-                ActualizaArticuloInventario();
+                if (!ActualizaArticuloInventario()) return;
                 RegistraInventarioSucursales(txtArticulo.Text);
                 RegistraOfertas(txtArticulo.Text);
             }

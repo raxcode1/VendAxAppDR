@@ -59,29 +59,46 @@ namespace PS07C3
             lblImpuesto.Text = _impuesto;
             lblTotalPagar.Text = _total;
 
+            this.Text = "VendAxAppDR - Cobro";
+            btnSalir.Text = "Salir";
+            btnSalir.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            button1.Visible = false;
+            txtPago.ReadOnly = true;   // se escribe con el teclado de la pantalla o el fisico
+            txtPago.BackColor = Color.White;
+            MarcarMetodo();
+
             EfectivoCard = false; // agregado
         }
 
         private void frmPays_KeyDown(object sender, KeyEventArgs e)
         {
-            switch (e.KeyCode)
+            // Las teclas se atienden en ProcessCmdKey
+        }
+
+        // Se atiende aqui y no en KeyDown: con un boton enfocado, Enter nunca llega a KeyDown.
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
             {
-                case Keys.NumPad0: btnCero.PerformClick(); break;
-                case Keys.NumPad1: btnUno.PerformClick(); break;
-                case Keys.NumPad2: btnDos.PerformClick(); break;
-                case Keys.NumPad3: btnTres.PerformClick(); break;
-                case Keys.NumPad4: btnCuatro.PerformClick(); break;
-                case Keys.NumPad5: btnCinco.PerformClick(); break;
-                case Keys.NumPad6: btnSeis.PerformClick(); break;
-                case Keys.NumPad7: btnSiete.PerformClick(); break;
-                case Keys.NumPad8: btnOcho.PerformClick(); break;
-                case Keys.NumPad9: btnNueve.PerformClick(); break;
-
-                case Keys.Escape: btnSalir.PerformClick(); break;
-                case Keys.Enter: btnVender.PerformClick(); break;
+                case Keys.Back: btnBack.PerformClick(); return true;
+                case Keys.Enter: btnVender.PerformClick(); return true;
+                case Keys.Escape: btnSalir.PerformClick(); return true;
             }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
 
-            e.Handled = true;
+        // Digitos por caracter: sirve para teclado fisico, numerico, tactil y remoto
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            if (e.KeyChar >= '0' && e.KeyChar <= '9') { AgregarNumero(e.KeyChar.ToString()); e.Handled = true; }
+            else if (e.KeyChar == '.' || e.KeyChar == ',') { AgregarNumero("."); e.Handled = true; }
+            base.OnKeyPress(e);
+        }
+
+        private void MarcarMetodo()
+        {
+            btnCash.Text = EfectivoCard ? "Efectivo" : "✓ Efectivo";
+            btnCard.Text = EfectivoCard ? "✓ Tarjeta" : "Tarjeta";
         }
 
         private void txtPago_KeyPress(object sender, KeyPressEventArgs e)
@@ -187,39 +204,19 @@ namespace PS07C3
 
         private void btnSalir_Click(object sender, EventArgs e)
         {
+            // Salir cancela el cobro; solo "Pagar" lo confirma
+            EPago = false;
             vtaMetodoPago = "";
             vtaDevuelta = string.Empty;
             vtaPago = string.Empty;
-
-            if (txtPago.Text.Trim() == string.Empty)
-            {
-                this.Close();
-            }
-
-            if (txtPago.Text.Trim() != string.Empty)
-            {
-                if (lblDevuelta.Text.Trim() != string.Empty)
-                {
-                    EPago = true;
-
-                    vtaMetodoPago = "Efectivo"; // agregado
-
-                    if (EfectivoCard == true) // agregado
-                        vtaMetodoPago = "Tarjeta"; // agregado
-
-                    vtaDevuelta = lblDevuelta.Text;
-                    vtaPago = txtPago.Text;
-
-                    this.Close();
-                }
-            }
+            this.Close();
         }
 
         private void btnCash_Click(object sender, EventArgs e)
         {
             vtaMetodoPago = "Efectivo";
             EfectivoCard = false; // agregado
-            txtPago.Focus();
+            MarcarMetodo();
         }
 
         private void btnCard_Click(object sender, EventArgs e)
@@ -227,6 +224,7 @@ namespace PS07C3
             // COLOCAR AQUI API D VISA / MASTERCARD
             EfectivoCard = true; // agregado
             vtaMetodoPago = "Tarjeta";
+            MarcarMetodo();
         }
 
         private void btnBack_Click(object sender, EventArgs e)
@@ -240,6 +238,9 @@ namespace PS07C3
 
         private void AgregarNumero(string numero)
         {
+            if (numero == "." && input.Contains(".")) return;
+            if (input.Length >= 12) return;
+            if (numero == "." && input.Length == 0) input = "0";
             input += numero; // pegamos el numero al final
             txtPago.Text = input; // mostramos en la pantalla lo que llevamos
         }

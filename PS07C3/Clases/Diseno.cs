@@ -145,6 +145,67 @@ namespace PS07C3
             dgv.RowTemplate.Height = 28;
         }
 
+        /// <summary>
+        /// Reduce el formulario completo (posiciones, letras y columnas) hasta que quepa en la pantalla.
+        /// Mide el contenido y no la ventana: Windows ya la recorta al tamaño de la pantalla.
+        /// </summary>
+        public static void AjustarAPantalla(Form f)
+        {
+            Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            int ancho = 0, alto = 0;
+            foreach (Control c in f.Controls)
+            {
+                ancho = Math.Max(ancho, c.Right + 8);
+                alto = Math.Max(alto, c.Bottom + 8);
+            }
+
+            Size borde = f.Size - f.ClientSize;
+            float factor = Math.Min(1f, Math.Min((area.Width - 16f - borde.Width) / ancho,
+                                                 (area.Height - 16f - borde.Height) / alto));
+
+            f.SuspendLayout();
+            if (factor < 1f)
+            {
+                f.AutoScaleMode = AutoScaleMode.None;   // evita que WinForms vuelva a escalar al cambiar las letras
+                EscalarContenido(f, new SizeF(factor, factor));
+            }
+            f.ClientSize = new Size((int)(ancho * factor), (int)(alto * factor));
+            f.ResumeLayout(true);
+
+            f.Location = new Point(area.Left + (area.Width - f.Width) / 2,
+                                   area.Top + (area.Height - f.Height) / 2);
+        }
+
+        /// <summary>Escala los controles de un contenedor, sus letras y las columnas de las grillas.</summary>
+        public static void EscalarContenido(Control raiz, SizeF factor)
+        {
+            // Primero se leen todas las letras: las heredadas del padre se reducirian dos veces.
+            var fuentes = new List<KeyValuePair<Control, Font>>();
+            Recolectar(raiz, fuentes);
+            float letra = Math.Min(factor.Width, factor.Height);
+
+            foreach (Control c in raiz.Controls) c.Scale(factor);
+            foreach (var par in fuentes)
+            {
+                Font o = par.Value;
+                par.Key.Font = new Font(o.FontFamily, Math.Max(6f, o.Size * letra), o.Style, o.Unit);
+
+                DataGridView dgv = par.Key as DataGridView;
+                if (dgv == null) continue;
+                foreach (DataGridViewColumn col in dgv.Columns)
+                    if (col.Visible) col.Width = Math.Max(col.MinimumWidth, (int)(col.Width * factor.Width));
+            }
+        }
+
+        private static void Recolectar(Control padre, List<KeyValuePair<Control, Font>> lista)
+        {
+            foreach (Control c in padre.Controls)
+            {
+                lista.Add(new KeyValuePair<Control, Font>(c, c.Font));
+                Recolectar(c, lista);
+            }
+        }
+
         /// <summary>Rectángulo con esquinas redondeadas (equivale a border-radius en CSS).</summary>
         public static GraphicsPath RutaRedondeada(Rectangle rect, int radio)
         {

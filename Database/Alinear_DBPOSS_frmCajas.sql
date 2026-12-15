@@ -5,7 +5,7 @@
    - TURNOS     : catalogo de turnos (Usuario.TURNO ya es int)
    - CAJASMVTO  : aperturas / cierres de caja (borrado logico con ACTIVO)
    Idempotente: se puede ejecutar varias veces.
-   Ejecutar sobre DESKTOP-4C7J89I\SQLEXPRESS
+   Ejecutar sobre .\SQLEXPRESS
    ===================================================================== */
 USE DBPOSS;
 GO

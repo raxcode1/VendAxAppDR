@@ -28,7 +28,7 @@ namespace PS07C3
         private void frmLogin_Load(object sender, EventArgs e)
         {
             this.KeyPreview = true; // ACTIVA LAS TECLAS DE FUNCIONES
-            this.Text = "Entrada";
+            this.Text = "VendAxAppDR - Entrada";
             ExisteData = false;
 
             AplicarEstiloWeb();

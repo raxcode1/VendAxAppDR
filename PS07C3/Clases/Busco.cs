@@ -115,6 +115,12 @@ namespace PS07C3
             return null;
         }
 
+        /// <summary>La tasa se guarda como fraccion (0.18). Si llega como porcentaje (18), la convierte.</summary>
+        public static double NormalizarTasa(double tasa)
+        {
+            return tasa >= 1 ? tasa / 100 : tasa;
+        }
+
         public static double BuscarImpuesto(string _articulo)
         {
             string _script = @"
@@ -131,7 +137,7 @@ namespace PS07C3
 
                 if (rcd.Read())
                 {
-                    return Convert.ToDouble(rcd["Impuesto"]); // devuelve la tasa de impuesto a cobrar
+                    return NormalizarTasa(Convert.ToDouble(rcd["Impuesto"])); // devuelve la tasa de impuesto a cobrar
                 }    
             }
             return 0; // Si no encuentra el codigo devuelve tasa cero

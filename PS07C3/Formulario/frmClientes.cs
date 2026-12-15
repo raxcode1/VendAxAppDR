@@ -91,7 +91,7 @@ namespace PS07C3
 
             picCliente.Image = ImagenPorDefecto();
 
-            AjustarAPantalla();   // que el formulario quepa completo en la pantalla
+            Estilo.AjustarAPantalla(this);   // que el formulario quepa completo en la pantalla
 
             txtDocumento.Select();
         }
@@ -180,7 +180,7 @@ namespace PS07C3
 
         private void txtDireccion_KeyPress(object sender, KeyPressEventArgs e)
         {
-            Txt.Avanza(e, txtDireccionEnvio, txtDireccion);
+            Txt.Avanza(e, txtSector, txtDireccion);
         }
 
         private void txtDireccionEnvio_KeyPress(object sender, KeyPressEventArgs e)
@@ -189,7 +189,7 @@ namespace PS07C3
             if (e.KeyChar == (char)Keys.Enter)
             {
                 e.Handled = true;
-                txtSector.Focus();
+                txtTipo.Focus();
             }
         }
 
@@ -262,7 +262,7 @@ namespace PS07C3
                 e.Handled = true;
                 return;
             }
-            Txt.Avanza(e, txtTipo, txtMovil);
+            Txt.Avanza(e, txtDireccionEnvio, txtMovil);
         }
 
         private void txtMovil_Leave(object sender, EventArgs e)
@@ -603,59 +603,6 @@ namespace PS07C3
             }
 
             return true;
-        }
-
-        // ------------------------------------------------------
-        // AJUSTE A LA PANTALLA
-        // Con el escalado de Windows (125%, 150%...) el formulario de 1374x719
-        // queda mas grande que la pantalla y se corta. Aqui se reduce todo
-        // (posiciones, tamanos y letras) en la misma proporcion hasta que quepa.
-        // ------------------------------------------------------
-        private void AjustarAPantalla()
-        {
-            Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
-
-            float fx = (area.Width - 16f) / this.Width;
-            float fy = (area.Height - 16f) / this.Height;
-            float factor = Math.Min(fx, fy);
-
-            if (factor < 1f)
-            {
-                this.SuspendLayout();
-                this.AutoScaleMode = AutoScaleMode.None;   // evita que WinForms vuelva a escalar al cambiar las letras
-
-                EscalarFuentes(this, factor);
-                this.Scale(new SizeF(factor, factor));
-
-                this.ResumeLayout(true);
-            }
-
-            this.Location = new Point(area.Left + (area.Width - this.Width) / 2,
-                                      area.Top + (area.Height - this.Height) / 2);
-        }
-
-        private void EscalarFuentes(Control raiz, float factor)
-        {
-            // primero se leen todas las letras originales; si se cambiaran sobre la marcha,
-            // los controles que heredan la letra del padre se reducirian dos veces
-            var originales = new List<KeyValuePair<Control, Font>>();
-            RecolectarFuentes(raiz, originales);
-
-            foreach (var par in originales)
-            {
-                Font f = par.Value;
-                par.Key.Font = new Font(f.FontFamily, Math.Max(6f, f.Size * factor), f.Style, f.Unit);
-            }
-        }
-
-        private void RecolectarFuentes(Control padre, List<KeyValuePair<Control, Font>> lista)
-        {
-            foreach (Control ctrl in padre.Controls)
-            {
-                lista.Add(new KeyValuePair<Control, Font>(ctrl, ctrl.Font));
-                if (ctrl.HasChildren)
-                    RecolectarFuentes(ctrl, lista);
-            }
         }
 
         private void MostrarMensajes(string _mensaje)

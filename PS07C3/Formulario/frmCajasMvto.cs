@@ -573,9 +573,13 @@ namespace PS07C3
                     ventas = Convert.ToDecimal(cmd.ExecuteScalar());
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                ventas = 0;   // si la consulta de ventas falla, el cierre queda con el monto de apertura
+                // sin las ventas el monto seria incorrecto: se deja en blanco y se avisa
+                txtMontoCierre.Clear();
+                MessageBox.Show("No se pudieron sumar las ventas del período: " + ex.Message, "POSS",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             txtMontoCierre.Text = (montoApertura + ventas).ToString("0.00", CultureInfo.InvariantCulture);
@@ -642,6 +646,11 @@ namespace PS07C3
                 MostrarMensajes("monto de apertura");
                 txtMontoApertura.Focus();
                 return false;
+            }
+            if (txtFechaCierre.Text.Trim() != string.Empty)
+            {
+                CalcularMontoCierre();   // se recalcula al guardar para incluir las ultimas ventas
+                if (txtMontoCierre.Text.Trim() == string.Empty) return false;
             }
 
             if (!ExisteData && CajaAbiertaPorOtroCajero())

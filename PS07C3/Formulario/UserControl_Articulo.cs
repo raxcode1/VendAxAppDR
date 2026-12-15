@@ -45,7 +45,7 @@ namespace PS07C3
             lblPrecio.Click += btnAgregar_Click;
 
             // Boton 
-            btnAgregar.Text = "Agregar al carrito";
+            btnAgregar.Text = "Agregar";
             btnAgregar.BackColor = Color.FromArgb(30, 144, 255);
             btnAgregar.ForeColor = Color.White;
             btnAgregar.FlatStyle = FlatStyle.Flat;
@@ -54,6 +54,15 @@ namespace PS07C3
             btnAgregar.Height = 35;
 
             btnAgregar.Click += btnAgregar_Click;
+
+            // Tarjeta: foto, nombre (hasta dos lineas), precio y boton
+            this.AutoScaleMode = AutoScaleMode.None;
+            lblNombre.AutoSize = lblPrecio.AutoSize = false;
+            Controls.SetChildIndex(lblPrecio, 1);
+            picImagen.Dock = DockStyle.Top;    picImagen.Height = 95;
+            lblNombre.Dock = DockStyle.Top;    lblNombre.Height = 44;
+            lblPrecio.Dock = DockStyle.Top;    lblPrecio.Height = 26;
+            btnAgregar.Dock = DockStyle.Bottom;
         }
 
         private void btnAgregar_Click(object sender, EventArgs e)

@@ -43,7 +43,7 @@ namespace PS07C3
             using (SqlConnection cxn = new SqlConnection(cnn.db))
             {
                 cxn.Open();
-                string query = "SELECT ProductoNombre, PrecioE FROM Productos WHERE IDProducto = @IDProducto AND Estatus = 1";
+                string query = "SELECT TOP 1 IDProducto, ProductoNombre, PrecioE FROM Productos WHERE (IDProducto = @IDProducto OR BarCode = @IDProducto) AND Estatus = 1 ORDER BY CASE WHEN IDProducto = @IDProducto THEN 0 ELSE 1 END";
 
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
                 {
@@ -53,6 +53,7 @@ namespace PS07C3
                     {
                         if (dr.Read())
                         {
+                            txtProducto.Text = dr["IDProducto"].ToString();   // si se leyo el codigo de barra, queda el interno
                             _Descripcion = dr["ProductoNombre"].ToString();
                             _Precio = dr["PrecioE"].ToString();
 
@@ -171,7 +172,7 @@ namespace PS07C3
         private void frmPVTA_Load(object sender, EventArgs e)
         {
             this.KeyPreview = true;
-            this.Text = "POSS";
+            this.Text = "VendAxAppDR - Punto de venta";
 
             _autorizado = false;
             _impuesto = 0;
@@ -189,7 +190,47 @@ namespace PS07C3
 
             CargarCategoria();
             CargarArticulosFavoritos();
-            
+
+            // Funciones todavia sin implementar
+            foreach (Button b in new[] { btnF3, btnF4, btnF7, btnF9 })
+            {
+                b.Enabled = false;
+                b.BackColor = Color.FromArgb(55, 60, 66);
+            }
+            btnPrint.Visible = false;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            this.WindowState = FormWindowState.Maximized;
+            DistribuirPantalla();
+            txtProducto.Focus();
+        }
+
+        // La venta queda a la izquierda y el catalogo ocupa el resto, con espacio para dos tarjetas o mas.
+        private void DistribuirPantalla()
+        {
+            const int minimoCatalogo = 430, margen = 12;
+
+            float factor = (this.ClientSize.Width - minimoCatalogo) / (float)flowLayoutPanel1.Left;
+            if (factor < 1f)
+            {
+                this.AutoScaleMode = AutoScaleMode.None;
+                Estilo.EscalarContenido(this, new SizeF(factor, 1f));
+            }
+
+            int x = flowLayoutPanel1.Left;
+            int ancho = this.ClientSize.Width - x - margen;
+            int anchoF5 = 90;
+
+            btnF5.SetBounds(x + ancho - anchoF5, btnF5.Top, anchoF5, btnF5.Height);
+            cboCategorias.Width = (ancho - anchoF5 - 2 * margen) / 2;
+            label23.SetBounds(x, label23.Top, cboCategorias.Width, label23.Height);
+            txtBuscarNombre.SetBounds(cboCategorias.Right + margen, txtBuscarNombre.Top, cboCategorias.Width, txtBuscarNombre.Height);
+            label15.SetBounds(txtBuscarNombre.Left, label15.Top, cboCategorias.Width, label15.Height);
+            flowLayoutPanel1.SetBounds(x, flowLayoutPanel1.Top, ancho, this.ClientSize.Height - flowLayoutPanel1.Top - margen);
+            flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         }
 
         private void frmPVTA_KeyDown(object sender, KeyEventArgs e)
@@ -269,7 +310,7 @@ namespace PS07C3
                                 ? Convert.ToDecimal(rcd["PrecioE"])
                                 : 0m,
                             Width = 165,
-                            Height = 260
+                            Height = 225
                         };
 
                         if (rcd["Foto"] != DBNull.Value)
@@ -283,7 +324,7 @@ namespace PS07C3
                         }
                         else
                         {
-                            producto.ImagenProducto = SystemIcons.Application.ToBitmap();
+                            producto.ImagenProducto = ConvertImage.SinImagen();
                         }
 
                         producto.ProductoSeleccionado += Producto_ProductoSeleccionado;
@@ -295,6 +336,11 @@ namespace PS07C3
 
         private void UpdateTotales()
         {
+            // Si la venta cambia, el pago registrado ya no corresponde
+            lblPago.Text = "";
+            lblDevuelta.Text = "";
+            _MetodoPago = "";
+
             ft_Subtotal = 0;
             ft_Impuesto = 0;
             ft_Total = 0;
@@ -335,6 +381,15 @@ namespace PS07C3
         private void InsertaLinea()
         {
             if (string.IsNullOrEmpty(_Descripcion)) return;
+
+            int cantidad;
+            if (!int.TryParse(txtCantidad.Text, out cantidad) || cantidad <= 0)
+            {
+                MessageBox.Show("La cantidad debe ser un número entero mayor que cero.", "VendAxAppDR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCantidad.Clear();
+                _Descripcion = "";
+                return;
+            }
 
             dgv.Rows.Add(); // agrega una linea al datagridview
             int nrow = dgv.Rows.Count - 1; // restamos 1 al contador del dgv
@@ -464,7 +519,7 @@ namespace PS07C3
 
                                 Width = 165,
 
-                                Height = 260
+                                Height = 225
 
                             };
 
@@ -488,7 +543,7 @@ namespace PS07C3
 
                             {
 
-                                articulo.ImagenProducto = SystemIcons.Application.ToBitmap();
+                                articulo.ImagenProducto = ConvertImage.SinImagen();
 
                             }
 
@@ -535,7 +590,7 @@ namespace PS07C3
 
         private void btnF1_Click(object sender, EventArgs e)
         {
-
+            txtCantidad.Focus();   // la cantidad se indica antes del articulo
         }
 
         private void btnF2_Click(object sender, EventArgs e)
@@ -578,12 +633,22 @@ namespace PS07C3
 
         private void btnF8_Click(object sender, EventArgs e)
         {
-            if (lblTotalPagar.Text.Trim() != string.Empty)
+            if (lblTotalPagar.Text.Trim() == string.Empty) return;
+
+            if (lblPago.Text.Trim() == string.Empty)
             {
-                //if (lblPage.Text.Trim() != string.Empty)
-                //{
-                    Vender();
-                //}
+                MessageBox.Show("Registre el pago (F2) antes de facturar.", "VendAxAppDR", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                Vender();
+            }
+            catch (Exception ex)
+            {
+                // Si el error ocurre antes del Commit, la transaccion se revierte al cerrarse
+                MessageBox.Show("No se pudo completar la venta: " + ex.Message, "VendAxAppDR", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -620,8 +685,6 @@ namespace PS07C3
 
                 using (SqlTransaction tran = conn.BeginTransaction())
                 {
-                    //try
-                    //{
                     decimal subtotal = Convert.ToDecimal(ft_Subtotal);
                     decimal impuesto = Convert.ToDecimal(ft_Impuesto);
                     decimal total = Convert.ToDecimal(ft_Total);
@@ -680,14 +743,14 @@ namespace PS07C3
                         {
                             if (row.IsNewRow) continue;
 
-                            int prodId = Convert.ToInt32(row.Cells["E"].Value);
+                            string prodId = row.Cells["E"].Value.ToString();
                             decimal cant = Convert.ToDecimal(row.Cells["B"].Value);
                             decimal precio = Convert.ToDecimal(row.Cells["C"].Value);
                             decimal subDetalle = Convert.ToDecimal(row.Cells["D"].Value);
 
                             string insertDetalle = @"
-                                INSERT INTO VentasDetalle (recordID, ProductoID, Cantidad, PrecioUnitario, Subtotal, Factura)
-                                VALUES (@recordID, @productoID, @cantidad, @precio, @subtotal, @ventaID)";
+                                INSERT INTO VentasDetalle (recordID, ProductoID, Cantidad, PrecioUnitario, tasaImpuesto, Subtotal, Factura)
+                                VALUES (@recordID, @productoID, @cantidad, @precio, @tasa, @subtotal, @ventaID)";
 
                             using (SqlCommand cmdDetalle = new SqlCommand(insertDetalle, conn, tran))
                             {
@@ -695,6 +758,7 @@ namespace PS07C3
                                 cmdDetalle.Parameters.AddWithValue("@productoID", prodId);
                                 cmdDetalle.Parameters.AddWithValue("@cantidad", cant);
                                 cmdDetalle.Parameters.AddWithValue("@precio", precio);
+                                cmdDetalle.Parameters.AddWithValue("@tasa", Convert.ToDecimal(row.Cells["F"].Value));
                                 cmdDetalle.Parameters.AddWithValue("@subtotal", subDetalle);
                                 cmdDetalle.Parameters.AddWithValue("@ventaID", factura);
 
@@ -705,7 +769,13 @@ namespace PS07C3
                                 UPDATE StockSucursal
                                 SET Cantidad = Cantidad - @cantidad
                                 WHERE ProductoID = @productoID 
-                                AND SUCURSALID = @Sucursal";
+                                AND SUCURSALID = @Sucursal;
+
+                                -- la existencia total del articulo es la suma de sus sucursales
+                                UPDATE Productos
+                                SET Stock = (SELECT SUM(Cantidad) FROM StockSucursal WHERE ProductoID = @productoID)
+                                WHERE IDProducto = @productoID
+                                AND EXISTS (SELECT 1 FROM StockSucursal WHERE ProductoID = @productoID)";
 
                             using (SqlCommand cmdStock = new SqlCommand(updateStock, conn, tran))
                             {
@@ -720,17 +790,21 @@ namespace PS07C3
                         tran.Commit();
 
                         ActualizaSecuenciaFactura(factura);
-                        ImprimirTicketCompleto(recordID, "ncf", (double)total);
 
-                        MessageBox.Show("Venta procesada correctamente.");
+                        // La venta ya esta guardada: un fallo de impresion no debe hacerla parecer perdida
+                        string aviso = "Venta " + factura + " procesada correctamente.";
+                        try
+                        {
+                            ImprimirTicketCompleto(factura, (double)total);
+                        }
+                        catch (Exception ex)
+                        {
+                            aviso += "\n\nNo se pudo imprimir el recibo: " + ex.Message;
+                        }
+
+                        MessageBox.Show(aviso, "VendAxAppDR");
                         LimpiarFormulario();
                     }
-                    //}
-                    //catch (Exception ex)
-                    //{
-                    //    tran.Rollback();
-                    //    MessageBox.Show("Error al procesar venta: " + ex.Message);
-                    //}
                 }
             }
 
@@ -766,7 +840,7 @@ namespace PS07C3
 
         //        // Firmar XML
         //        string xmlFirmado = firmaDigital.FirmarXML(
-        //            xmlGenerado, @"C:\Certificado\certificado.pfx", "password");
+        //            xmlGenerado, rutaCertificado, claveCertificado); // nunca escribirlos en el codigo
 
         //        // Guardar XML
         //        string rutaXML = Path.Combine(Application.StartupPath, $"eCF_{ncf}.xml");
@@ -816,7 +890,7 @@ namespace PS07C3
         //}
 
 
-        private void ImprimirTicketCompleto(int ventaID, string ncf, double total)
+        private void ImprimirTicketCompleto(string factura, double total)
         {
             PrintDocument pd = new PrintDocument();
 
@@ -834,9 +908,9 @@ namespace PS07C3
                 e.Graphics.DrawString($"Telefono: {cnn.miTelefono}", font, Brushes.Black, 10, y);
                 y += 18;
 
-                e.Graphics.DrawString("NCF: " + ncf, font, Brushes.Black, 10, y);
+                e.Graphics.DrawString("RECIBO DE VENTA", font, Brushes.Black, 10, y);
                 y += 18;
-                e.Graphics.DrawString("Factura #: " + ventaID, font, Brushes.Black, 10, y);
+                e.Graphics.DrawString("Venta #: " + factura, font, Brushes.Black, 10, y);
                 y += 18;
                 e.Graphics.DrawString("Fecha: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm"), font, Brushes.Black, 10, y);
                 y += 18;
@@ -864,6 +938,10 @@ namespace PS07C3
                 e.Graphics.DrawString("--------------------------------", font, Brushes.Black, 10, y);
                 y += 18;
 
+                e.Graphics.DrawString("Subtotal: RD$ " + ft_Subtotal.ToString("F2"), font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString("ITBIS: RD$ " + ft_Impuesto.ToString("F2"), font, Brushes.Black, 10, y);
+                y += 18;
                 e.Graphics.DrawString("TOTAL: RD$ " + total.ToString("F2"), font, Brushes.Black, 10, y);
                 y += 25;
 
@@ -874,7 +952,8 @@ namespace PS07C3
                     y += 130;
                 }
 
-                e.Graphics.DrawString("e-CF válido según DGII", font, Brushes.Black, 10, y);
+                // No afirmar validez fiscal hasta integrar la emision de e-CF ante la DGII
+                e.Graphics.DrawString("Documento sin valor fiscal", font, Brushes.Black, 10, y);
                 y += 18;
 
                 e.Graphics.DrawString("Gracias por su compra", font, Brushes.Black, 10, y);

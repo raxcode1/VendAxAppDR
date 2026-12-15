@@ -3,7 +3,7 @@
    - Conserva la tabla Productos original (vacia) como Productos_old
    - Crea PRODUCTOS y SUCURSALES con las columnas que usa el codigo
    - Reapunta la FK de StockSucursal y carga datos de prueba
-   Ejecutar en SSMS sobre DESKTOP-4C7J89I\SQLEXPRESS
+   Ejecutar en SSMS sobre .\SQLEXPRESS
    ===================================================================== */
 USE DBPOSS;
 GO
@@ -69,14 +69,14 @@ IF NOT EXISTS (SELECT 1 FROM PRODUCTOS)
 BEGIN
     INSERT INTO PRODUCTOS (IDPRODUCTO, PRODUCTONOMBRE, COSTO, PRECIOA, PRECIOB, PRECIOC, PRECIOD, PRECIOE,
                            IMPUESTO, BARCODE, REORDEN, SUPLIDORID, CategoriaID, ESTATUS, PrecioPorUnidad) VALUES
-    ('1', 'Agua Mineral 500 ml',          15,  25,  24,  23,  22,  20, 18, '7460001000011', 50, 1, 1, 1,  20),
-    ('2', 'Refresco de Cola 2 L',         60,  95,  90,  88,  85,  80, 18, '7460001000028', 24, 1, 1, 1,  80),
-    ('3', 'Jugo de Naranja 1 L',          70, 110, 105, 100,  98,  95, 18, '7460001000035', 24, 2, 1, 1,  95),
-    ('4', 'Espaguetis 400 g',             35,  55,  52,  50,  48,  45, 18, '7460001000042', 30, 2, 2, 1,  45),
-    ('5', 'Coditos 400 g',                33,  52,  50,  48,  46,  44, 18, '7460001000059', 30, 3, 2, 1,  44),
-    ('6', 'Jabon de Bano (3 unidades)',   80, 125, 120, 115, 110, 105, 18, '7460001000066', 20, 3, 3, 1, 105),
-    ('7', 'Shampoo 400 ml',              120, 185, 180, 175, 170, 165, 18, '7460001000073', 12, 3, 3, 1, 165),
-    ('8', 'Pasta Larga 250 g (Descontinuada)', 20, 35, 34, 33, 32, 30, 18, '7460001000080', 0, 2, 2, 0, 30);
+    ('1', 'Agua Mineral 500 ml',          15,  25,  24,  23,  22,  20, 0.18, '7460001000011', 50, 1, 1, 1,  20),
+    ('2', 'Refresco de Cola 2 L',         60,  95,  90,  88,  85,  80, 0.18, '7460001000028', 24, 1, 1, 1,  80),
+    ('3', 'Jugo de Naranja 1 L',          70, 110, 105, 100,  98,  95, 0.18, '7460001000035', 24, 2, 1, 1,  95),
+    ('4', 'Espaguetis 400 g',             35,  55,  52,  50,  48,  45, 0.18, '7460001000042', 30, 2, 2, 1,  45),
+    ('5', 'Coditos 400 g',                33,  52,  50,  48,  46,  44, 0.18, '7460001000059', 30, 3, 2, 1,  44),
+    ('6', 'Jabon de Bano (3 unidades)',   80, 125, 120, 115, 110, 105, 0.18, '7460001000066', 20, 3, 3, 1, 105),
+    ('7', 'Shampoo 400 ml',              120, 185, 180, 175, 170, 165, 0.18, '7460001000073', 12, 3, 3, 1, 165),
+    ('8', 'Pasta Larga 250 g (Descontinuada)', 20, 35, 34, 33, 32, 30, 0.18, '7460001000080', 0, 2, 2, 0, 30);
 
     INSERT INTO StockSucursal (ProductoID, SucursalID, Cantidad, FechaActualizacion) VALUES
     ('1','01',120,GETDATE()), ('1','02',80,GETDATE()), ('1','03',300,GETDATE()),

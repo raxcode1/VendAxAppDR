@@ -318,7 +318,7 @@
             // pictureBox1
             // 
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
-            this.pictureBox1.Location = new System.Drawing.Point(120, 42);
+            this.pictureBox1.Location = new System.Drawing.Point(120, 18);
             this.pictureBox1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(450, 255);
@@ -330,7 +330,7 @@
             // 
             this.lblBienvenida.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Bold);
             this.lblBienvenida.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
-            this.lblBienvenida.Location = new System.Drawing.Point(15, 321);
+            this.lblBienvenida.Location = new System.Drawing.Point(15, 282);
             this.lblBienvenida.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBienvenida.Name = "lblBienvenida";
             this.lblBienvenida.Size = new System.Drawing.Size(660, 51);
@@ -342,7 +342,7 @@
             // 
             this.lblIndicacion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblIndicacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblIndicacion.Location = new System.Drawing.Point(15, 378);
+            this.lblIndicacion.Location = new System.Drawing.Point(15, 333);
             this.lblIndicacion.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblIndicacion.Name = "lblIndicacion";
             this.lblIndicacion.Size = new System.Drawing.Size(660, 66);

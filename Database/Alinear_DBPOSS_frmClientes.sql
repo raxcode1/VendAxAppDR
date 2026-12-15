@@ -5,7 +5,7 @@
    - FechaRegistro ya existe, no se vuelve a agregar
    - Se agregan Contacto, Sector, Ciudad y Foto, que el formulario usa
    Idempotente: se puede ejecutar varias veces.
-   Ejecutar sobre DESKTOP-4C7J89I\SQLEXPRESS
+   Ejecutar sobre .\SQLEXPRESS
    ===================================================================== */
 USE DBPOSS;
 GO

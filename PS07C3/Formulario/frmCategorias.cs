@@ -183,6 +183,7 @@ namespace PS07C3
         private void btnEditarLinea_Click(object sender, EventArgs e)
         {
             LimpiarDetalle();
+            if (dgv.CurrentRow == null) return;
 
             txtSubcategoria.Text = dgv.CurrentRow.Cells[0].Value.ToString();
             txtSubnombre.Text = dgv.CurrentRow.Cells[1].Value.ToString();
@@ -230,6 +231,12 @@ namespace PS07C3
 
                 if (exito)
                 {
+                    // avanza la secuencia de categorias (SECUENCIAS.ID = 20) sin retrocederla
+                    int siguiente;
+                    if (!ExisteData && int.TryParse(Buscar.BuscaUltimoNumero("20"), out siguiente)
+                        && categoria.CategoriaID >= siguiente)
+                        Buscar.ActualizaSecuenciaInventario("20", categoria.CategoriaID.ToString());
+
                     MessageBox.Show("Categoría y Subcategorías guardadas correctamente.", "PVTA",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     btnLimpiar.PerformClick();
@@ -250,6 +257,7 @@ namespace PS07C3
             txtSubcategoria.Clear();
             txtSubnombre.Clear();
             dgv.Rows.Clear();
+            ExisteData = false;
 
             // Vuelve a buscar el siguiente numero de categoría 
             txtCategoria.Text = Buscar.BuscaUltimoNumero("20");
@@ -331,6 +339,7 @@ namespace PS07C3
         private void BuscarDatos(string _categoriaId)
         {
             var listaCategorias = _controller.ObtenerCategorias(_categoriaId);
+            ExisteData = false;
 
             if (listaCategorias.Count > 0)
             {
@@ -439,11 +448,7 @@ namespace PS07C3
         }
         private void BorrarUnaLineaDgv()
         {
-            int cuantaSon = Convert.ToInt32(dgv.RowCount);
-
-            if (cuantaSon == 1)
-                dgv.Rows.RemoveAt(dgv.RowCount - 1);
-            else
+            if (dgv.CurrentRow != null)
                 dgv.Rows.Remove(dgv.CurrentRow);
         }
 
