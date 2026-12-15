@@ -361,3 +361,18 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# VendAxAppDR: material interno y secretos que nunca deben publicarse
+_respaldo*/
+PS07C3/s/
+PS07C3/imagen.png
+*.pfx
+*.p12
+*.snk
+*.bak
+*.mdf
+*.ldf
+*.local.config
+.env
+
+# Material interno que no se publica
+_interno/

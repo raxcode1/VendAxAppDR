@@ -14,6 +14,7 @@ using static PS07C3.Estilo;
 
 namespace PS07C3
 {
+    // Formulario de ayuda (F4) - devuelve var1 = codigo, var2 = descripcion
     public partial class frmVENSUPLIDOR : Form
     {
         public frmVENSUPLIDOR()
@@ -22,9 +23,6 @@ namespace PS07C3
             PropiedadesParaDgv();
             InicializaUI();
         }
-
-        // permite que el usuario arrastre y mueva el formulario haciendo clic y
-        // arrastrando desde cualquier parte de la pantalla
 
         [DllImport("user32.dll")]
         public static extern void ReleaseCapture();
@@ -36,13 +34,14 @@ namespace PS07C3
         public string var2;
         public bool EData;
 
-
         private void frmVENSUPLIDOR_Load(object sender, EventArgs e)
         {
+            EData = false;
             this.Text = "Consulta";
             this.KeyPreview = true;
 
-            EData = false;
+            BuscarDatos("");   // muestra todos al abrir
+            txtBuscar.Select();
         }
 
         private void frmVENSUPLIDOR_KeyDown(object sender, KeyEventArgs e)
@@ -56,44 +55,82 @@ namespace PS07C3
 
         private void txtBuscar_KeyPress(object sender, KeyPressEventArgs e)
         {
-
+            if ((int)e.KeyChar == (int)Keys.Enter)
+            {
+                e.Handled = true;
+                btnBuscar.PerformClick();
+            }
         }
 
         private void btnBuscar_Click(object sender, EventArgs e)
         {
-            BuscaSuplidor(txtBuscar.Text);
+            BuscarDatos(txtBuscar.Text.Trim());
+        }
+
+        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            btnSelecciona.PerformClick();
         }
 
         private void btnSelecciona_Click(object sender, EventArgs e)
         {
-            if (dgv.RowCount > 0)
+            if (dgv.RowCount > 0 && dgv.CurrentRow != null)
             {
                 EData = true;
                 var1 = dgv.CurrentRow.Cells[0].Value.ToString();
                 var2 = dgv.CurrentRow.Cells[1].Value.ToString();
+
                 this.Close();
             }
         }
 
         private void btnLimpiar_Click(object sender, EventArgs e)
         {
+            txtBuscar.Clear();
+            this.dgv.Rows.Clear();
+            this.dgv.Refresh();
 
+            txtBuscar.Focus();
         }
 
         private void btnSalir_Click(object sender, EventArgs e)
         {
-
+            this.Close();
         }
 
+        private void BuscarDatos(string _buscar)
+        {
+            this.dgv.Rows.Clear();
+            this.dgv.Refresh();
 
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                cnx.Open();
+                string _Query = @"SELECT IDPROVEEDOR   AS COLUNO,
+                                         NOMBREEMPRESA AS COLDOS
+                                    FROM PROVEEDORES
+                                   WHERE NOMBREEMPRESA LIKE @A1
+                                ORDER BY NOMBREEMPRESA ASC";
 
+                SqlCommand cmd = new SqlCommand(_Query, cnx);
+                cmd.Parameters.AddWithValue("@A1", "%" + _buscar + "%");
 
+                using (SqlDataReader rdr = cmd.ExecuteReader())
+                {
+                    while (rdr.Read())
+                    {
+                        dgv.Rows.Add(rdr["COLUNO"].ToString(), rdr["COLDOS"].ToString());
+                    }
+                }
+            }
+        }
 
         private void PropiedadesParaDgv()
         {
             this.dgv.EnableHeadersVisualStyles = false;
             this.dgv.AllowUserToAddRows = false;
             this.dgv.AllowUserToDeleteRows = false;
+            this.dgv.ReadOnly = true;
             this.dgv.ColumnHeadersVisible = true;
             this.dgv.RowHeadersVisible = false;
 
@@ -101,8 +138,8 @@ namespace PS07C3
             this.dgv.Columns.Add("B", "Suplidor");
 
             DataGridViewColumn
-            column = dgv.Columns[0]; column.Width = 170;
-            column = dgv.Columns[1]; column.Width = 440;
+            column = dgv.Columns[0]; column.Width = 120;
+            column = dgv.Columns[1]; column.Width = 490;
 
             this.dgv.BorderStyle = BorderStyle.FixedSingle;
             this.dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(238, 239, 249);
@@ -118,10 +155,11 @@ namespace PS07C3
             this.dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         }
 
-        #region [ INICIALIZA UI ] 
+        #region [ INICIALIZA UI ]
         private void InicializaUI()
         {
             this.FormBorderStyle = FormBorderStyle.None;
+            this.StartPosition = FormStartPosition.CenterParent;
             this.BackColor = Color.FromArgb(245, 247, 250);
 
             panelHeader.BackColor = Color.FromArgb(0, 102, 180);
@@ -155,39 +193,11 @@ namespace PS07C3
             }
         }
 
-        private void BuscaSuplidor(string _posicion)
-        {
-            this.dgv.Rows.Clear();
-            this.dgv.Refresh();
-
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
-            {
-                string query = $@"SELECT NOMBREEMPRESA AS COLUMNA2,
-                                         IDPROVEEDOR AS COLUMNA1
-                                    FROM PROVEEDORES
-                                   WHERE NOMBREEMPRESA LIKE @buscar";
-                cxn.Open(); // abre la base de datos
-                SqlCommand cmd = new SqlCommand(query, cxn);
-                cmd.Parameters.AddWithValue("@buscar", "%" + _posicion + "%");
-                SqlDataReader dr = cmd.ExecuteReader();
-
-                while (dr.Read()) // aqui se ejecuta un loop hasta el final del contenedor o recordset
-                {
-                    dgv.Rows.Add(); // agrega una linea al contador de linea
-                    int nrow = dgv.Rows.Count - 1; // restamos 1 para saber en cual linea escribir en el DGV
-
-                    // agregamos valores a las columnas y filas
-                    dgv[0, nrow].Value = dr["COLUMNA1"].ToString();
-                    dgv[1, nrow].Value = dr["COLUMNA2"].ToString();
-                }
-            }
-        }
-
         private void AsignarDrag(Control parent)
         {
             foreach (Control ctrl in parent.Controls)
             {
-                if (!(ctrl is System.Windows.Forms.Button))
+                if (!(ctrl is System.Windows.Forms.Button) && !(ctrl is TextBox))
                 {
                     ctrl.MouseDown += MoverFormulario;
                 }
@@ -199,7 +209,7 @@ namespace PS07C3
 
         private void RedondearForm()
         {
-            int radio = 20; // qué tan curva la esquina
+            int radio = 20;
             GraphicsPath path = new GraphicsPath();
 
             path.StartFigure();
@@ -211,16 +221,7 @@ namespace PS07C3
 
             this.Region = new Region(path);
         }
+
         #endregion
-
-        private void txtBuscar_Leave(object sender, EventArgs e)
-        {
-            btnBuscar.PerformClick();
-        }
-
-        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            btnSelecciona.PerformClick(); // ejecuta el evento del boton
-        }
     }
 }

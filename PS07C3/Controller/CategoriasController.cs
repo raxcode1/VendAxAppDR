@@ -131,7 +131,7 @@ namespace PS07C3
 
             string query = @"SELECT IDCATEGORIA, SUBCATEGORIA, NOMBRE 
                                FROM Categorias_Sub 
-                              WHERE IDCATEGORIA = @IDCATEGORIA";
+                              WHERE TRY_CONVERT(int, IDCATEGORIA) = TRY_CONVERT(int, @IDCATEGORIA)";  // '03' = 3
 
             using (var connection = new SqlConnection(_connectionString))
             using (var command = new SqlCommand(query, connection))
@@ -178,7 +178,7 @@ namespace PS07C3
                         }
 
                         // 2. Limpiar Subcategorías anteriores
-                        string queryDelete = "DELETE FROM Categorias_Sub WHERE IDCATEGORIA = @ID";
+                        string queryDelete = "DELETE FROM Categorias_Sub WHERE TRY_CONVERT(int, IDCATEGORIA) = TRY_CONVERT(int, @ID)";
                         using (var cmdDelete = new SqlCommand(queryDelete, connection, transaction))
                         {
                             cmdDelete.Parameters.AddWithValue("@ID", categoria.CategoriaID.ToString());
@@ -193,7 +193,7 @@ namespace PS07C3
                         {
                             using (var cmdDetail = new SqlCommand(queryDetail, connection, transaction))
                             {
-                                cmdDetail.Parameters.AddWithValue("@IDCATEGORIA", categoria.CategoriaID.ToString());
+                                cmdDetail.Parameters.AddWithValue("@IDCATEGORIA", categoria.CategoriaID.ToString("00"));
                                 cmdDetail.Parameters.AddWithValue("@SUBCATEGORIA", sub.SUBCATEGORIA);
                                 cmdDetail.Parameters.AddWithValue("@NOMBRE", sub.NOMBRE);
                                 cmdDetail.ExecuteNonQuery();

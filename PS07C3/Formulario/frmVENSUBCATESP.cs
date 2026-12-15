@@ -19,6 +19,8 @@ namespace PS07C3
         public frmVENSUBCATESP()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
             PropiedadesParaDgv();
             InicializaUI();
         }
@@ -35,6 +37,10 @@ namespace PS07C3
 
         public string var1;
         public string var2;
+        public string var3;               // nombre (subcategorias) o especifica
+        public string var4;               // nombre (especificas)
+        public string FiltroCategoria = "";     // si se asigna, solo lista esa categoria
+        public string FiltroSubcategoria = "";  // si se asigna, solo lista esa subcategoria
         public bool EData;
 
         private void frmVENSUBCATESP_Load(object sender, EventArgs e)
@@ -42,6 +48,7 @@ namespace PS07C3
             EData = false;
             this.Text = "Consulta";
             this.KeyPreview = true;
+            BuscarSuplidor(string.Empty);   // muestra la lista completa al abrir
         }
 
         private void frmVENSUBCATESP_KeyDown(object sender, KeyEventArgs e)
@@ -82,6 +89,8 @@ namespace PS07C3
                 EData = true;
                 var1 = dgv.CurrentRow.Cells[0].Value.ToString();
                 var2 = dgv.CurrentRow.Cells[1].Value.ToString();
+                var3 = dgv.CurrentRow.Cells[2].Value.ToString();
+                var4 = dgv.CurrentRow.Cells[3].Value.ToString();
 
                 this.Close();
             }
@@ -109,15 +118,20 @@ namespace PS07C3
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
                 cnx.Open(); // abre la base de datos
-                string _Query = @"SELECT CategoriaId  AS COLUNO, 
+                string _Query = @"SELECT IDCATEGORIA  AS COLUNO, 
                                          SUBCATEGORIA AS COLDOS,
-                                         ESPECIFICA   AS COLTRE
+                                         ESPECIFICA   AS COLTRE,
                                          NOMBRE       AS COLCUA
                                     FROM CATEGORIAS_SUB_ESPECIFICA
-                                   WHERE NOMBRE LIKE = @A1 ORDER BY NOMBRE ASC ";
+                                   WHERE NOMBRE LIKE @A1
+                                     AND (@A2 = '' OR TRY_CONVERT(int, IDCATEGORIA)  = TRY_CONVERT(int, @A2))
+                                     AND (@A3 = '' OR TRY_CONVERT(int, SUBCATEGORIA) = TRY_CONVERT(int, @A3))
+                                   ORDER BY NOMBRE ASC ";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
                 cmd.Parameters.AddWithValue("@A1", "%" + _categoria + "%");
+                cmd.Parameters.AddWithValue("@A2", (FiltroCategoria ?? "").Trim());
+                cmd.Parameters.AddWithValue("@A3", (FiltroSubcategoria ?? "").Trim());
 
                 SqlDataReader rdr = cmd.ExecuteReader();  // ejecuta el query en el servidor
 

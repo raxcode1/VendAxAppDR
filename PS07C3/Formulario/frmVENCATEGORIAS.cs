@@ -19,6 +19,8 @@ namespace PS07C3
         public frmVENCATEGORIAS()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
             PropiedadesParaDgv();
             InicializaUI();
         }
@@ -112,7 +114,7 @@ namespace PS07C3
                 string _Query = @"SELECT CategoriaId   AS COLUNO, 
                                          CategoriaNombre AS COLDOS
                                     FROM CATEGORIAS
-                                   WHERE CategoriaNombre LIKE = @A1 ORDER BY CategoriaNombre ASC ";
+                                   WHERE CategoriaNombre LIKE @A1 ORDER BY CategoriaNombre ASC ";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
                 cmd.Parameters.AddWithValue("@A1", "%" + _categoria + "%");

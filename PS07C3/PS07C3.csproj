@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -7,7 +7,7 @@
     <ProjectGuid>{3E6E6429-C809-459D-BCD2-740AE06E8F09}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <RootNamespace>PS07C3</RootNamespace>
-    <AssemblyName>PS07C3</AssemblyName>
+    <AssemblyName>VendAxAppDR</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -33,15 +33,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
-      <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
-    </Reference>
-    <Reference Include="itextsharp, Version=5.5.13.3, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
-      <HintPath>..\packages\iTextSharp.5.5.13.3\lib\itextsharp.dll</HintPath>
-    </Reference>
-    <Reference Include="System">
-      <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
-    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -54,6 +47,25 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Formulario\frmPays.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmPays.Designer.cs">
+      <DependentUpon>frmPays.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmPVTA.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmPVTA.Designer.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>frmPVTA.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\UserControl_Articulo.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Formulario\UserControl_Articulo.Designer.cs">
+      <DependentUpon>UserControl_Articulo.cs</DependentUpon>
+    </Compile>
     <Compile Include="Modelo\ArticuloModel.cs" />
     <Compile Include="Clases\ConvertImagen.cs" />
     <Compile Include="Clases\ruta.cs" />
@@ -93,14 +105,15 @@
     <Compile Include="Clases\Articulo.cs" />
     <Compile Include="Clases\Buscar.cs" />
     <Compile Include="Clases\Busco.cs" />
-    <Compile Include="Formulario\frmProductos.cs">
+    <Compile Include="Formulario\frmArticulos.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Formulario\frmProductos.Designer.cs">
-      <DependentUpon>frmProductos.cs</DependentUpon>
+    <Compile Include="Formulario\frmArticulos.Designer.cs">
+      <DependentUpon>frmArticulos.cs</DependentUpon>
     </Compile>
     <Compile Include="Modelo\CategoriaModel.cs" />
     <Compile Include="Clases\cnn.cs" />
+    <Compile Include="Clases\CodigoBarras.cs" />
     <Compile Include="Clases\Diseno.cs" />
     <Compile Include="Clases\Txt.cs" />
     <Compile Include="Controller\CategoriasController.cs" />
@@ -143,6 +156,60 @@
     <Compile Include="Formulario\frmPOS.Designer.cs">
       <DependentUpon>frmPOS.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formulario\frmClientes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmClientes.Designer.cs">
+      <DependentUpon>frmClientes.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmClientes.resx">
+      <DependentUpon>frmClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENCTE.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCTE.Designer.cs">
+      <DependentUpon>frmVENCTE.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENCTE.resx">
+      <DependentUpon>frmVENCTE.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENCAJAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJAS.Designer.cs">
+      <DependentUpon>frmVENCAJAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJERO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJERO.Designer.cs">
+      <DependentUpon>frmVENCAJERO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENTURNO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENTURNO.Designer.cs">
+      <DependentUpon>frmVENTURNO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENCIUDAD.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCIUDAD.Designer.cs">
+      <DependentUpon>frmVENCIUDAD.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENCIUDAD.resx">
+      <DependentUpon>frmVENCIUDAD.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENTIPO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENTIPO.Designer.cs">
+      <DependentUpon>frmVENTIPO.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENTIPO.resx">
+      <DependentUpon>frmVENTIPO.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Formulario\frmCategorias.resx">
@@ -154,8 +221,14 @@
     <EmbeddedResource Include="Formulario\frmMenu.resx">
       <DependentUpon>frmMenu.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Formulario\frmProductos.resx">
-      <DependentUpon>frmProductos.cs</DependentUpon>
+    <EmbeddedResource Include="Formulario\frmArticulos.resx">
+      <DependentUpon>frmArticulos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmPays.resx">
+      <DependentUpon>frmPays.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmPVTA.resx">
+      <DependentUpon>frmPVTA.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmVENSUPLIDOR.resx">
       <DependentUpon>frmVENSUPLIDOR.cs</DependentUpon>
@@ -172,6 +245,9 @@
     <EmbeddedResource Include="Formulario\frmVENSUCURSAL.resx">
       <DependentUpon>frmVENSUCURSAL.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\UserControl_Articulo.resx">
+      <DependentUpon>UserControl_Articulo.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -181,7 +257,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -200,12 +275,10 @@
     <Folder Include="Ventana\" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Clases\GrantAccess.sql" />
-    <Content Include="imagen.png" />
-    <Content Include="s\Guion_Prioritario_Explicacion_Proyecto_5min_es.txt" />
-    <Content Include="s\Guion_Teleprompter_5min_es.txt" />
-    <Content Include="s\Guion_Teleprompter_Detallado_5min_es.txt" />
-    <Content Include="s\Guion_Teleprompter_Lectura_5min_es.txt" />
+    <Content Include="..\Imagen\sin-imagen.png">
+      <Link>Imagen\sin-imagen.png</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -18,9 +18,9 @@ namespace PS07C3
 
         public LoginModel GetUser(string usuario)
         {
-            string query = @"SELECT CLAVE, SUCURSAL, NOMBRE
-                            FROM USUARIO
-                            WHERE ACTIVO = @A1 AND USERS = @A2";
+            string query = @"SELECT RecordId, CLAVE, SUCURSAL, CAJA, NOMBRE
+                 FROM USUARIO
+                 WHERE ACTIVO = @A1 AND USERS = @A2";
             using (SqlConnection cn = new SqlConnection(_connectionString))
             {
                 cn.Open();
@@ -37,6 +37,8 @@ namespace PS07C3
                                 Clave = rd["CLAVE"].ToString(),
                                 Sucursal = rd["SUCURSAL"].ToString(),
                                 Users = usuario,
+                                IdUsers = rd["RecordId"].ToString(),
+                                IdCaja = rd["CAJA"].ToString(),
                                 Nombre = rd["NOMBRE"].ToString()
                             };
                         }

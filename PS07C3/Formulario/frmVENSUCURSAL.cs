@@ -19,6 +19,8 @@ namespace PS07C3
         public frmVENSUCURSAL()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
             PropiedadesParaDgv();
             InicializaUI();
         }
@@ -112,7 +114,7 @@ namespace PS07C3
                 string _Query = @"SELECT IDSUCURSAL       AS COLUNO, 
                                          NOMBREDESUCURSAL AS COLDOS
                                     FROM SUCURSALES
-                                   WHERE NOMBREDESUCURSAL LIKE = @A1 ORDER BY NOMBREDESUCURSAL ASC ";
+                                   WHERE NOMBREDESUCURSAL LIKE @A1 ORDER BY NOMBREDESUCURSAL ASC ";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
                 cmd.Parameters.AddWithValue("@A1", "%" + _sucursal + "%");

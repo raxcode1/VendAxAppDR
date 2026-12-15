@@ -8,6 +8,8 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+using System.Drawing;
+
 namespace PS07C3.Properties
 {
 
@@ -24,7 +26,10 @@ namespace PS07C3.Properties
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources
     {
-
+        internal static Image exit;
+        internal static Image back;
+        internal static Image icons8_efectivo_64;
+        internal static Image icons8_frente_de_tarjeta_de_crédito_50;
         private static global::System.Resources.ResourceManager resourceMan;
 
         private static global::System.Globalization.CultureInfo resourceCulture;

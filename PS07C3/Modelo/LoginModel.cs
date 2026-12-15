@@ -13,6 +13,8 @@ namespace PS07C3
         public string Sucursal { get; set; }
         public string Users { get; set; }
         public string Nombre { get; set; }
+        public string IdUsers { get; set; }
+        public string IdCaja { get; set; }
 
     }
 

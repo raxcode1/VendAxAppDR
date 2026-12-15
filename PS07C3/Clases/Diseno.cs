@@ -145,6 +145,196 @@ namespace PS07C3
             dgv.RowTemplate.Height = 28;
         }
 
+        /// <summary>
+        /// Reduce el formulario completo (posiciones, letras y columnas) hasta que quepa en la pantalla.
+        /// Mide el contenido y no la ventana: Windows ya la recorta al tamaño de la pantalla.
+        /// </summary>
+        public static void AjustarAPantalla(Form f)
+        {
+            Rectangle area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            int ancho = 0, alto = 0;
+            foreach (Control c in f.Controls)
+            {
+                ancho = Math.Max(ancho, c.Right + 8);
+                alto = Math.Max(alto, c.Bottom + 8);
+            }
+
+            Size borde = f.Size - f.ClientSize;
+            float factor = Math.Min(1f, Math.Min((area.Width - 16f - borde.Width) / ancho,
+                                                 (area.Height - 16f - borde.Height) / alto));
+
+            f.SuspendLayout();
+            if (factor < 1f)
+            {
+                f.AutoScaleMode = AutoScaleMode.None;   // evita que WinForms vuelva a escalar al cambiar las letras
+                EscalarContenido(f, new SizeF(factor, factor));
+            }
+            f.ClientSize = new Size((int)(ancho * factor), (int)(alto * factor));
+            f.ResumeLayout(true);
+
+            f.Location = new Point(area.Left + (area.Width - f.Width) / 2,
+                                   area.Top + (area.Height - f.Height) / 2);
+        }
+
+        /// <summary>Escala los controles de un contenedor, sus letras y las columnas de las grillas.</summary>
+        public static void EscalarContenido(Control raiz, SizeF factor)
+        {
+            // Primero se leen todas las letras: las heredadas del padre se reducirian dos veces.
+            var fuentes = new List<KeyValuePair<Control, Font>>();
+            Recolectar(raiz, fuentes);
+            float letra = Math.Min(factor.Width, factor.Height);
+
+            foreach (Control c in raiz.Controls) c.Scale(factor);
+            foreach (var par in fuentes)
+            {
+                Font o = par.Value;
+                par.Key.Font = new Font(o.FontFamily, Math.Max(6f, o.Size * letra), o.Style, o.Unit);
+
+                DataGridView dgv = par.Key as DataGridView;
+                if (dgv == null) continue;
+                foreach (DataGridViewColumn col in dgv.Columns)
+                    if (col.Visible) col.Width = Math.Max(col.MinimumWidth, (int)(col.Width * factor.Width));
+            }
+        }
+
+        private static void Recolectar(Control padre, List<KeyValuePair<Control, Font>> lista)
+        {
+            foreach (Control c in padre.Controls)
+            {
+                lista.Add(new KeyValuePair<Control, Font>(c, c.Font));
+                Recolectar(c, lista);
+            }
+        }
+
+        /// <summary>Rectángulo con esquinas redondeadas (equivale a border-radius en CSS).</summary>
+        public static GraphicsPath RutaRedondeada(Rectangle rect, int radio)
+        {
+            int d = radio * 2;
+            GraphicsPath ruta = new GraphicsPath();
+            ruta.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            ruta.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            ruta.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            ruta.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            ruta.CloseFigure();
+            return ruta;
+        }
+
+        /// <summary>Recorta un control con esquinas redondeadas (suaviza paneles tipo "card").</summary>
+        public static void Redondear(Control control, int radio)
+        {
+            if (control.Width == 0 || control.Height == 0) return;
+
+            Region anterior = control.Region;
+            using (GraphicsPath ruta = RutaRedondeada(new Rectangle(Point.Empty, control.Size), radio))
+            {
+                control.Region = new Region(ruta);
+            }
+            anterior?.Dispose();
+        }
+
+        /// <summary>Sombra difusa debajo de un rectángulo (equivale a box-shadow en CSS).</summary>
+        public static void DibujarSombra(Graphics g, Rectangle rect, int radio)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            for (int i = 1; i <= 10; i++)
+            {
+                Rectangle capa = rect;
+                capa.Inflate(i, i);
+                capa.Offset(0, 6);
+
+                using (GraphicsPath ruta = RutaRedondeada(capa, radio + i))
+                using (SolidBrush brocha = new SolidBrush(Color.FromArgb(7, 0, 0, 0)))
+                {
+                    g.FillPath(brocha, ruta);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Renderer para MenuStrip: barra oscura con texto blanco y
+        /// submenús blancos con resaltado azul claro.
+        /// </summary>
+        public class MenuModerno : ToolStripProfessionalRenderer
+        {
+            public static readonly Color FondoBarra    = Color.FromArgb(30, 41, 59);    // slate-800
+            public static readonly Color HoverBarra    = Color.FromArgb(51, 65, 85);    // slate-700
+            public static readonly Color HoverSubmenu  = Color.FromArgb(219, 234, 254); // blue-100
+            public static readonly Color TextoSubmenu  = Color.FromArgb(15, 23, 42);
+            public static readonly Color TextoInactivo = Color.FromArgb(148, 163, 184);
+
+            public MenuModerno() : base(new ColoresMenu())
+            {
+                RoundedEdges = false;
+            }
+
+            /// <summary>Aplica el estilo completo a un MenuStrip.</summary>
+            public static void Aplicar(MenuStrip menu)
+            {
+                menu.Renderer = new MenuModerno();
+                menu.BackColor = FondoBarra;
+                menu.Font = new Font("Segoe UI", 10F);
+                menu.Padding = new Padding(10, 6, 0, 6);
+            }
+
+            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+            {
+                ToolStripItem item = e.Item;
+                if (!item.Enabled) return;
+
+                Rectangle rect = new Rectangle(Point.Empty, item.Size);
+
+                if (item.IsOnDropDown)
+                {
+                    if (!item.Selected) return;
+                    rect.Inflate(-4, 0);
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (GraphicsPath ruta = RutaRedondeada(rect, 4))
+                    using (SolidBrush brocha = new SolidBrush(HoverSubmenu))
+                    {
+                        e.Graphics.FillPath(brocha, ruta);
+                    }
+                }
+                else if (item.Selected || item.Pressed)
+                {
+                    using (SolidBrush brocha = new SolidBrush(HoverBarra))
+                    {
+                        e.Graphics.FillRectangle(brocha, rect);
+                    }
+                }
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (!e.Item.Enabled)
+                    e.TextColor = TextoInactivo;
+                else
+                    e.TextColor = e.Item.IsOnDropDown ? TextoSubmenu : Color.White;
+
+                base.OnRenderItemText(e);
+            }
+
+            protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+            {
+                e.ArrowColor = e.Item.IsOnDropDown ? TextoSubmenu : Color.White;
+                base.OnRenderArrow(e);
+            }
+
+            private class ColoresMenu : ProfessionalColorTable
+            {
+                public override Color MenuStripGradientBegin => FondoBarra;
+                public override Color MenuStripGradientEnd => FondoBarra;
+                public override Color ToolStripDropDownBackground => Color.White;
+                public override Color ImageMarginGradientBegin => Color.White;
+                public override Color ImageMarginGradientMiddle => Color.White;
+                public override Color ImageMarginGradientEnd => Color.White;
+                public override Color MenuBorder => Color.FromArgb(226, 232, 240);
+                public override Color MenuItemBorder => Color.Transparent;
+                public override Color SeparatorDark => Color.FromArgb(226, 232, 240);
+                public override Color SeparatorLight => Color.White;
+            }
+        }
+
         public static void AgregarSombra(Control parent, Control control)
         {
             Panel sombra = new Panel

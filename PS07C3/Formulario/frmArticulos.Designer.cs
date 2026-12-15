@@ -1355,7 +1355,7 @@ namespace PS07C3
             this.Controls.Add(this.btnGuardar);
             this.Controls.Add(this.tabControl1);
             this.Name = "frmArticulos";
-            this.Text = "frmProductos";
+            this.Text = "Maestro de Articulos - frmArticulos";
             this.Load += new System.EventHandler(this.frmProductos_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmProductos_KeyDown);
             this.tabControl1.ResumeLayout(false);

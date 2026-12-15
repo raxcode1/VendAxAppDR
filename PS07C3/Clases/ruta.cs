@@ -8,6 +8,6 @@ namespace PS07C3
 {
     public class ruta
     {
-        public static string ImagenPorDefinicion = @"C:\Users\Usuario\source\repos\PS07C3\PS07C3\Data\productos.txt";
+        public static string ImagenPorDefinicion = cnn.rutaImagen;
     }
 }
